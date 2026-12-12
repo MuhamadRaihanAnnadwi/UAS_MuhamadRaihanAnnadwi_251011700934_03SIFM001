@@ -128,11 +128,12 @@
         }
 
         .product-image {
-            width: 110px;
-            height: 110px;
+            width: 180px;
+            height: 140px;
             object-fit: cover;
             border-radius: 10px;
             border: 1px solid #eee;
+            display: block;
         }
 
         .btn-save {
@@ -255,17 +256,26 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <!-- FORM EDIT -->
         <div class="content-card">
 
             <form action="{{ route('admin.campaign.update', $campaign->id_campaign) }}"
-                  method="POST" enctype="multipart/form-data">
+                  method="POST"
+                  enctype="multipart/form-data">
 
                 @csrf
                 @method('PUT')
 
+                <!-- NAMA PRODUK -->
                 <div class="mb-3">
                     <label class="form-label">Nama Produk</label>
+
                     <input type="text"
                            name="nama_produk"
                            class="form-control"
@@ -277,6 +287,7 @@
                     @enderror
                 </div>
 
+                <!-- PLATFORM -->
                 <div class="mb-3">
                     <label class="form-label">Platform</label>
 
@@ -296,8 +307,10 @@
                     @enderror
                 </div>
 
+                <!-- DURASI -->
                 <div class="mb-3">
                     <label class="form-label">Durasi Campaign</label>
+
                     <input type="text"
                            name="durasi"
                            class="form-control"
@@ -309,8 +322,10 @@
                     @enderror
                 </div>
 
+                <!-- BIAYA -->
                 <div class="mb-4">
                     <label class="form-label">Biaya Campaign (Rp)</label>
+
                     <input type="number"
                            name="biaya"
                            class="form-control"
@@ -323,15 +338,32 @@
                     @enderror
                 </div>
 
-                <!-- GAMBAR DI BAGIAN BAWAH -->
+                <!-- GAMBAR -->
                 <div class="mb-4">
-                    <label class="form-label d-block">Gambar Produk Saat Ini</label>
 
-                    <img src="{{ asset('storage/'.$campaign->gambar) }}"
-                         class="product-image mb-3"
-                         alt="Gambar Produk">
+                    <label class="form-label d-block">
+                        Gambar Produk Saat Ini
+                    </label>
 
-                    <label class="form-label d-block">Ganti Gambar (Opsional)</label>
+                    @if($campaign->gambar)
+
+                        <img src="{{ str_starts_with($campaign->gambar, 'images/')
+                            ? asset($campaign->gambar)
+                            : asset('storage/'.$campaign->gambar) }}"
+                             class="product-image mb-3"
+                             alt="Gambar Produk">
+
+                    @else
+
+                        <p class="text-secondary">
+                            Belum ada gambar produk.
+                        </p>
+
+                    @endif
+
+                    <label class="form-label d-block">
+                        Ganti Gambar (Opsional)
+                    </label>
 
                     <input type="file"
                            name="gambar"
@@ -346,9 +378,12 @@
                     @error('gambar')
                         <small class="text-danger d-block">{{ $message }}</small>
                     @enderror
+
                 </div>
 
+                <!-- TOMBOL -->
                 <div class="d-flex gap-2 flex-wrap">
+
                     <button type="submit" class="btn-save">
                         <i class="bi bi-save"></i>
                         Simpan Perubahan
@@ -359,6 +394,7 @@
                         <i class="bi bi-arrow-left"></i>
                         Kembali
                     </a>
+
                 </div>
 
             </form>
